@@ -1,0 +1,90 @@
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 2rem;
+}
+
+.loadingSpinner {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+.spinnerRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--ifm-color-primary);
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.spinnerRing:nth-child(2) {
+  inset: 6px;
+  border-top-color: var(--ifm-color-primary-light);
+  animation-delay: -0.15s;
+}
+
+.spinnerRing:nth-child(3) {
+  inset: 12px;
+  border-top-color: var(--ifm-color-primary-lightest);
+  animation-delay: -0.3s;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loadingText {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+/* Access Denied */
+.accessDenied {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 2rem;
+}
+
+.accessDeniedCard {
+  text-align: center;
+  padding: 3rem;
+  border-radius: 16px;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  max-width: 440px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] .accessDeniedCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.accessDeniedCard svg {
+  color: var(--ifm-color-danger);
+  margin-bottom: 1rem;
+}
+
+.accessDeniedCard h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.accessDeniedCard p {
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 0.5rem;
+}
+
+.roleInfo {
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-500) !important;
+  margin-top: 1rem !important;
+}

@@ -1,0 +1,58 @@
+{
+  "name": "my-website",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "docusaurus": "docusaurus",
+    "start": "nodemon --watch '*_versions.json' --watch docusaurus.config.ts --ext json,ts -x 'docusaurus start || exit 1'",
+    "start:server": "cd server && node index.js",
+    "dev": "concurrently --names \"DOCS,AUTH\" --prefix-colors \"cyan,magenta\" \"npm run start\" \"npm run start:server\"",
+    "build": "docusaurus build",
+    "swizzle": "docusaurus swizzle",
+    "deploy": "docusaurus deploy",
+    "clear": "docusaurus clear",
+    "serve": "docusaurus serve",
+    "write-translations": "docusaurus write-translations",
+    "write-heading-ids": "docusaurus write-heading-ids",
+    "typecheck": "tsc",
+    "version-doc": "node scripts/version.js",
+    "seed": "cd server && npm run seed",
+    "create-user": "cd server && node scripts/create-user.js"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.1",
+    "@docusaurus/faster": "3.10.1",
+    "@docusaurus/preset-classic": "3.10.1",
+    "@mdx-js/react": "^3.0.0",
+    "@monaco-editor/react": "^4.7.0",
+    "clsx": "^2.0.0",
+    "marked": "^18.0.5",
+    "prism-react-renderer": "^2.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.1",
+    "@docusaurus/tsconfig": "3.10.1",
+    "@docusaurus/types": "3.10.1",
+    "@types/react": "^19.0.0",
+    "concurrently": "^9.2.3",
+    "nodemon": "^3.1.14",
+    "typescript": "~6.0.2"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 3 chrome version",
+      "last 3 firefox version",
+      "last 5 safari version"
+    ]
+  },
+  "engines": {
+    "node": ">=20.0"
+  }
+}
