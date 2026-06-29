@@ -67,13 +67,13 @@ function initDatabase() {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
     );
 
-    -- Publish Requests for Document Approval Workflow
     CREATE TABLE IF NOT EXISTS publish_requests (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
       source_folder TEXT NOT NULL,
       target_name TEXT NOT NULL,
       target_type TEXT NOT NULL CHECK(target_type IN ('public', 'internal')),
+      version_tag TEXT,
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),

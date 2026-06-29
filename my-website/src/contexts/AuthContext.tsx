@@ -30,6 +30,7 @@ interface AuthContextType {
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   clearError: () => void;
+  refreshProfile: () => Promise<void>;
   handleOAuthCallback: (
     accessToken: string,
     refreshToken: string
@@ -62,7 +63,7 @@ function storeRefreshToken(token: string): void {
   try {
     localStorage.setItem('doc_refresh_token', token);
   } catch {
-    // localStorage may be unavailable
+    // sessionStorage may be unavailable
   }
 }
 
@@ -121,6 +122,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  // Helper: fetch fresh profile from server
+  const fetchProfile = useCallback(async (token: string): Promise<AuthUser | null> => {
+    try {
+      const res = await fetch(`${AUTH_API_URL}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.user;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  }, []);
+
+  // Public method to force a profile refresh (e.g., after linking GitHub)
+  const refreshProfile = useCallback(async () => {
+    if (!accessTokenInMemory) return;
+    const freshUser = await fetchProfile(accessTokenInMemory);
+    if (freshUser) {
+      setUser(freshUser);
+      storeUser(freshUser);
+    }
+  }, [fetchProfile]);
+
   // Refresh access token on mount
   useEffect(() => {
     const refreshOnMount = async () => {
@@ -149,15 +176,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             accessTokenInMemory = data.accessToken;
             storeRefreshToken(data.refreshToken);
 
-            // Fetch user profile
-            const profileRes = await fetch(`${AUTH_API_URL}/api/auth/me`, {
-              headers: { Authorization: `Bearer ${data.accessToken}` },
-            });
-
-            if (profileRes.ok) {
-              const profileData = await profileRes.json();
-              setUser(profileData.user);
-              storeUser(profileData.user);
+            // Fetch fresh profile from server
+            const freshUser = await fetchProfile(data.accessToken);
+            if (freshUser) {
+              setUser(freshUser);
+              storeUser(freshUser);
               return true;
             } else {
               clearStoredTokens();
@@ -177,13 +200,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })();
 
       await refreshPromise;
+      refreshPromise = null;
       setIsLoading(false);
     };
 
     refreshOnMount();
-  }, []);
+  }, [fetchProfile]);
 
-  // Auto-refresh access token every 13 minutes
+  // Cross-tab storage sync removed to allow independent multi-tab sessions
+
+  // Auto-refresh access token every 13 minutes + re-fetch profile
   useEffect(() => {
     if (!user) return;
 
@@ -202,6 +228,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await res.json();
           accessTokenInMemory = data.accessToken;
           storeRefreshToken(data.refreshToken);
+
+          // Re-fetch profile to pick up server-side changes
+          const freshUser = await fetchProfile(data.accessToken);
+          if (freshUser) {
+            setUser(freshUser);
+            storeUser(freshUser);
+          }
         } else {
           clearStoredTokens();
           setUser(null);
@@ -212,7 +245,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 13 * 60 * 1000); // 13 minutes
 
     return () => clearInterval(interval);
-  }, [user]);
+  }, [user, fetchProfile]);
 
   const login = useCallback(
     async (username: string, password: string): Promise<boolean> => {
@@ -264,14 +297,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         storeRefreshToken(refreshToken);
 
         // Fetch user profile
-        const res = await fetch(`${AUTH_API_URL}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setUser(data.user);
-          storeUser(data.user);
+        const freshUser = await fetchProfile(accessToken);
+        if (freshUser) {
+          setUser(freshUser);
+          storeUser(freshUser);
           setIsLoading(false);
           return true;
         } else {
@@ -287,7 +316,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return false;
       }
     },
-    []
+    [fetchProfile]
   );
 
   const logout = useCallback(async () => {
@@ -310,6 +339,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearError = useCallback(() => setError(null), []);
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (user) {
+        document.body.classList.add('user-logged-in');
+      } else {
+        document.body.classList.remove('user-logged-in');
+      }
+    }
+  }, [user]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -320,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         clearError,
+        refreshProfile,
         handleOAuthCallback,
         availableProviders,
       }}>

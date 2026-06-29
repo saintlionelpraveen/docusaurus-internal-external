@@ -1,0 +1,11 @@
+
+🔧 Initializing Auth Server...
+✅ Database initialized at /home/tebi/Documents/DOC/internal/docusaurus/my-website/server/data/auth.db
+  ✓ Google OAuth strategy configured
+  ⚠ GitHub OAuth not configured (set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env)
+  ✓ Local authentication strategy configured
+
+🔐 Auth Server running on http://localhost:3002
+   Health check: http://localhost:3002/api/health
+   Frontend URL: http://localhost:3000
+

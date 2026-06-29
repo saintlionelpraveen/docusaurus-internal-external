@@ -66,7 +66,7 @@ function verifyAccessToken(req, res, next) {
 
     const db = getDb();
     const user = db
-      .prepare('SELECT id, username, email, role, status, is_active FROM users WHERE id = ?')
+      .prepare('SELECT id, username, email, role, status, is_active, github_pat, display_name, provider FROM users WHERE id = ?')
       .get(decoded.id);
 
     if (!user || !user.is_active || user.status === 'rejected') {
@@ -76,7 +76,17 @@ function verifyAccessToken(req, res, next) {
       });
     }
 
-    req.user = decoded;
+    // Use live DB values instead of stale JWT claims
+    req.user = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      github_pat: !!user.github_pat,
+      displayName: user.display_name,
+      provider: user.provider,
+    };
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

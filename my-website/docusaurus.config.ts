@@ -4,6 +4,25 @@ import type * as Preset from '@docusaurus/preset-classic';
 import * as fs from 'fs';
 import * as path from 'path';
 
+// Parse .env explicitly using fs to avoid external dotenv dependency
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  fs.readFileSync(envPath, 'utf8').split(/\r?\n/).forEach(line => {
+    const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+    if (match && !process.env[match[1]]) {
+      process.env[match[1]] = match[2];
+    }
+  });
+}
+
+let productsMeta: Record<string, any> = {};
+try {
+  productsMeta = JSON.parse(fs.readFileSync(path.join(__dirname, 'products-meta.json'), 'utf8'));
+} catch (e) {}
+
+const siteTitle = process.env.SITE_TITLE || 'Documentation Hub';
+const siteLogo = process.env.SITE_LOGO || 'img/logo.svg';
+
 // --- Dynamic Product Detection (Public Docs) ---
 const productsDir = path.join(__dirname, 'products');
 let productPlugins: any[] = [];
@@ -98,7 +117,6 @@ if (fs.existsSync(internalDocsDir)) {
         },
       },
     ]);
-
   });
 }
 
@@ -111,7 +129,7 @@ const navbarItems: any[] = [];
 if (productNavbarItems.length > 0) {
   navbarItems.push({
     type: 'dropdown',
-    label: 'Products',
+    label: 'Product Doc',
     position: 'left',
     className: 'navbar-item--public-only',
     items: productNavbarItems,
@@ -123,14 +141,22 @@ navbarItems.push(
   {to: '/blog', label: 'Blog', position: 'left', className: 'navbar-item--public-only'},
 );
 
-// Developer Portal — PUBLIC only (entry point to login/internal)
-navbarItems.push(
-  {to: '/internal', label: 'Developer Portal', position: 'right', className: 'navbar-item--public-only'},
-);
-
 // Explicit Login Button — PUBLIC only
 navbarItems.push(
-  {to: '/login', label: 'Login', position: 'right', className: 'navbar-item--public-only'},
+  {
+    to: '/login', 
+    html: '<div style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Login</span></div>',
+    position: 'right', 
+    className: 'navbar-item--public-only navbar-login-btn'
+  },
+);
+
+// Profile Icon - Right beside theme toggle
+navbarItems.push(
+  {
+    type: 'custom-profile',
+    position: 'right',
+  } as any
 );
 
 // Back to Public Docs — INTERNAL only
@@ -138,42 +164,43 @@ navbarItems.push(
   {to: '/', label: '← Public Docs', position: 'left', className: 'navbar-item--internal-only'},
 );
 
-// GitHub — always visible
-navbarItems.push(
-  {href: 'https://github.com/facebook/docusaurus', label: 'GitHub', position: 'right'},
-);
-
 // --- Custom Fields for Dynamic Components ---
 const brandColors = ['#1877f2', '#8b5cf6', '#e67e22', '#25c2a0', '#e91e63'];
 
 const customFieldsProducts = products.map((product, index) => {
-  const label = product.charAt(0).toUpperCase() + product.slice(1);
+  const meta = productsMeta[`public-${product}`] || {};
+  const label = meta.title || (product.charAt(0).toUpperCase() + product.slice(1));
   const productPath = path.join(productsDir, product);
   return {
+    id: `public-${product}`,
     title: label,
-    description: `Complete documentation and guides for ${label}.`,
+    description: meta.description || `Complete documentation and guides for ${label}.`,
     link: `/${product}/${getFirstDocId(productPath)}`,
     color: brandColors[index % brandColors.length],
+    logo: meta.logo || null,
   };
 });
 
 const customFieldsInternalProducts = internalProducts.map((product, index) => {
-  const label = product
+  const meta = productsMeta[`internal-${product}`] || {};
+  const label = meta.title || product
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
   const productPath = path.join(internalDocsDir, product);
   return {
+    id: `internal-${product}`,
     title: label,
-    description: `Internal documentation for ${label}.`,
+    description: meta.description || `Internal documentation for ${label}.`,
     link: `/internal/${product}/${getFirstDocId(productPath)}`,
     color: internalBrandColors[index % internalBrandColors.length],
+    logo: meta.logo || null,
   };
 });
 
 // --- Docusaurus Configuration ---
 const config: Config = {
-  title: 'Documentation Hub',
+  title: siteTitle,
   tagline: 'All your product documentation in one place',
   favicon: 'img/favicon.ico',
 
@@ -241,26 +268,16 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: 'Documentation Hub',
+      title: siteTitle,
       logo: {
-        alt: 'Documentation Hub Logo',
-        src: 'img/logo.svg',
+        alt: `${siteTitle} Logo`,
+        src: siteLogo,
       },
       items: navbarItems,
     },
     footer: {
       style: 'dark',
       links: [
-        {
-          title: 'Documentation',
-          items: [
-            {
-              label: 'Docusaurus',
-              to: '/docusaurus/intro',
-            },
-            ...productFooterLinks,
-          ],
-        },
         {
           title: 'Community',
           items: [
@@ -284,14 +301,6 @@ const config: Config = {
             {
               label: 'Blog',
               to: '/blog',
-            },
-            {
-              label: 'GitHub',
-              href: 'https://github.com/facebook/docusaurus',
-            },
-            {
-              label: 'Developer Portal',
-              to: '/internal',
             },
           ],
         },

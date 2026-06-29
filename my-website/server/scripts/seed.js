@@ -9,12 +9,18 @@ const bcrypt = require('bcryptjs');
 const { initDatabase, getDb, closeDatabase } = require('../config/database');
 
 const ADMIN_USER = {
-  username: 'admin',
-  email: 'admin@docs.local',
-  password: 'Admin@123456',
-  role: 'admin',
-  displayName: 'Administrator',
+  username: process.env.ADMIN_USERNAME,
+  email: process.env.ADMIN_EMAIL,
+  password: process.env.ADMIN_PASSWORD,
+  role: process.env.ADMIN_ROLE || 'admin',
+  displayName: process.env.ADMIN_DISPLAY_NAME || process.env.ADMIN_USERNAME,
 };
+
+if (!ADMIN_USER.username || !ADMIN_USER.email || !ADMIN_USER.password) {
+  console.error('\n❌ Error: ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD must be set in .env');
+  console.error('Please configure these variables before running the seed script.\n');
+  process.exit(1);
+}
 
 function seed() {
   console.log('\n🌱 Seeding database...\n');

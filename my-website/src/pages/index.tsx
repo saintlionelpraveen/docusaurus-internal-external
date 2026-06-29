@@ -12,11 +12,11 @@ type DocProduct = {
   description: string;
   link: string;
   color: string;
+  logo?: string | null;
 };
 
-function ProductCard({title, description, link, color}: DocProduct) {
+function ProductCard({title, description, link, color, logo}: DocProduct) {
   return (
-    <div className={clsx('col col--6', styles.productCardWrapper)}>
       <div 
         className={styles.productCard} 
         style={{'--card-accent': color} as React.CSSProperties}
@@ -26,12 +26,16 @@ function ProductCard({title, description, link, color}: DocProduct) {
           <div className={styles.productCardHeader}>
             <div 
               className={styles.productIconWrapper}
-              style={{backgroundColor: `${color}15`, color: color}}
+              style={logo ? { background: 'transparent', padding: 0 } : {backgroundColor: `${color}15`, color: color}}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-              </svg>
+              {logo ? (
+                <img src={logo} alt={title} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              ) : (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              )}
             </div>
             <Heading as="h3" className={styles.productTitle}>{title}</Heading>
           </div>
@@ -50,7 +54,6 @@ function ProductCard({title, description, link, color}: DocProduct) {
           </div>
         </div>
       </div>
-    </div>
   );
 }
 
@@ -98,7 +101,7 @@ export default function Home(): ReactNode {
             <Heading as="h2">Explore Documentation</Heading>
             <p>Find everything you need to build and deploy your applications.</p>
           </div>
-          <div className="row">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '2rem' }}>
             {products.map((product) => (
               <ProductCard key={product.title} {...product} />
             ))}

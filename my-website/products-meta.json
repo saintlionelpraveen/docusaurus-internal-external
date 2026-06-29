@@ -1,0 +1,11 @@
+{
+  "public-Demo": {
+    "title": "Demo",
+    "description": "The doc for the testing",
+    "logo": "/uploads/public-Demo-1782733117301.PNG"
+  },
+  "internal-internal": {
+    "title": "Internal",
+    "description": ""
+  }
+}

@@ -25,3 +25,4 @@ server/node_modules
 server/data
 # CMS Workspaces
 workspaces
+static/uploads

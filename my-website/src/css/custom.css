@@ -6,27 +6,74 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  /* Neutral monochrome primary — professional gray-black */
+  --ifm-color-primary: #18181b;
+  --ifm-color-primary-dark: #111114;
+  --ifm-color-primary-darker: #0e0e10;
+  --ifm-color-primary-darkest: #09090b;
+  --ifm-color-primary-light: #27272a;
+  --ifm-color-primary-lighter: #3f3f46;
+  --ifm-color-primary-lightest: #52525b;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.06);
+
+  /* Surface tokens for light mode */
+  --surface-primary: #ffffff;
+  --surface-secondary: #fafafa;
+  --surface-tertiary: #f4f4f5;
+  --border-primary: #e4e4e7;
+  --border-secondary: #d4d4d8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-tertiary: #a1a1aa;
+  --accent: #18181b;
+  --accent-subtle: rgba(24, 24, 27, 0.06);
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.08);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.08);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.08);
+  --info: #2563eb;
+  --info-bg: rgba(37, 99, 235, 0.08);
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
+  --ifm-color-primary: #fafafa;
+  --ifm-color-primary-dark: #e4e4e7;
+  --ifm-color-primary-darker: #d4d4d8;
+  --ifm-color-primary-darkest: #a1a1aa;
+  --ifm-color-primary-light: #ffffff;
+  --ifm-color-primary-lighter: #ffffff;
+  --ifm-color-primary-lightest: #ffffff;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+
+  /* Surface tokens for dark mode */
+  --surface-primary: #09090b;
+  --surface-secondary: #18181b;
+  --surface-tertiary: #27272a;
+  --border-primary: #27272a;
+  --border-secondary: #3f3f46;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --accent: #fafafa;
+  --accent-subtle: rgba(250, 250, 250, 0.06);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --info: #3b82f6;
+  --info-bg: rgba(59, 130, 246, 0.12);
+}
+
+/* Global font refinement */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ================================================================
@@ -51,9 +98,90 @@
 
 /* Internal view: subtle navbar accent to differentiate from public */
 [data-route-type='internal'] .navbar {
-  border-bottom: 2px solid rgba(99, 102, 241, 0.25);
+  border-bottom: 1px solid var(--border-primary);
 }
 
 [data-theme='dark'][data-route-type='internal'] .navbar {
-  border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+/* --- Global badge overrides for neutral palette --- */
+.badge--success {
+  background-color: var(--success) !important;
+  border-color: var(--success) !important;
+  color: #fff !important;
+}
+
+.badge--danger {
+  background-color: var(--danger) !important;
+  border-color: var(--danger) !important;
+  color: #fff !important;
+}
+
+.badge--warning {
+  background-color: var(--warning) !important;
+  border-color: var(--warning) !important;
+  color: #fff !important;
+}
+
+.badge--primary {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--surface-primary) !important;
+}
+
+.badge--secondary {
+  background-color: var(--text-tertiary) !important;
+  border-color: var(--text-tertiary) !important;
+  color: #fff !important;
+}
+
+.badge--info {
+  background-color: var(--info) !important;
+  border-color: var(--info) !important;
+  color: #fff !important;
+}
+
+/* ================================================================
+   Login Button (Monochrome UI)
+   ================================================================ */
+.navbar-login-btn {
+  display: flex !important;
+  align-items: center;
+  background-color: var(--accent) !important;
+  color: var(--surface-primary) !important;
+  padding: 0.35rem 1rem !important;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  margin-left: 1rem;
+}
+
+.navbar-login-btn:hover {
+  background-color: var(--text-secondary) !important;
+  color: var(--surface-primary) !important;
+  text-decoration: none;
+}
+
+body.user-logged-in .navbar-login-btn {
+  display: none !important;
+}
+
+/* ================================================================
+   Footer Theme (Monochrome UI)
+   ================================================================ */
+.footer {
+  border-top: 1px solid var(--border-primary);
+}
+
+.footer--dark {
+  --ifm-footer-background-color: var(--surface-secondary) !important;
+  --ifm-footer-color: var(--text-secondary) !important;
+  --ifm-footer-link-color: var(--text-primary) !important;
+  --ifm-footer-title-color: var(--text-primary) !important;
+}
+
+.footer__link-item:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
 }
